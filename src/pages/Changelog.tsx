@@ -10,6 +10,31 @@ type Release = {
 
 const RELEASES: Release[] = [
   {
+    version: 'v1.2.2',
+    date: '2026-12-28',
+    summary: 'Snapshot recovery fixes. If a follower can fall far behind the leader, upgrade.',
+    sections: [
+      {
+        heading: 'Fixed',
+        tone: 'text-emerald-400',
+        entries: [
+          {
+            title: 'An unfinished snapshot download could overwrite a follower\'s data',
+            body: 'A snapshot transfer cut short by a crash, a leader change or a network error left partial files in a staging directory, and the next restart moved them over the follower\'s live segments. In a test a 66,192-byte segment became the 100-byte partial file, losing messages the follower had applied. Staged files are now activated only after the final message arrives and every file matches the expected size; anything else is discarded, including at startup.',
+          },
+          {
+            title: 'A snapshot could never finish while the leader kept trimming its log',
+            body: 'The leader could trim its log past a snapshot that was still being sent, so the follower needed another snapshot as soon as it finished, repeating indefinitely under steady writes. The leader now keeps the log from the snapshot index onward until the transfer ends.',
+          },
+          {
+            title: 'Snapshot messages carried the wrong term',
+            body: 'They carried the term of the last applied entry instead of the leader\'s current term, so right after an election a follower that already knew the new term rejected them until the first entry of the new term was applied. They now carry the current term.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 'v1.2.1',
     date: '2026-12-28',
     summary: 'Tiered storage (InfinityLog) fixes. If you archive segments to S3, upgrade.',
