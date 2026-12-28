@@ -10,8 +10,8 @@ type Release = {
 
 const RELEASES: Release[] = [
   {
-    version: 'Unreleased',
-    date: 'on main, not yet tagged',
+    version: 'v1.2.0',
+    date: '2026-12-28',
     summary: 'Consumer groups scale better when several consumers poll at once, and can optionally read message bytes from followers.',
     sections: [
       {
