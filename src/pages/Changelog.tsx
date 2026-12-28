@@ -10,6 +10,37 @@ type Release = {
 
 const RELEASES: Release[] = [
   {
+    version: 'Unreleased',
+    date: 'on main, not yet tagged',
+    summary: 'Consumer groups scale better when several consumers poll at once.',
+    sections: [
+      {
+        heading: 'Performance',
+        tone: 'text-cyan-400',
+        entries: [
+          {
+            title: 'Group consumers no longer repeat each other\'s disk reads',
+            body: 'When several consumers in one group polled at the same time, each read the same range from the log and all but one threw the result away, so adding consumers could make a group slower. Reads for fresh messages are now taken one consumer at a time, and each message is read once. Consumers that are waiting for new messages still wait together and are not queued behind one another.',
+          },
+          {
+            title: 'Record headers are read in one call',
+            body: 'Reading a message from a log segment now fetches the length and checksum together, removing a system call per message.',
+          },
+        ],
+      },
+      {
+        heading: 'Changed',
+        tone: 'text-slate-300',
+        entries: [
+          {
+            title: 'A waiting consumer receives an expired range directly',
+            body: 'If a lease expires or is nacked while another consumer is long-polling, that consumer now receives the redelivered range as soon as it wakes, ahead of any new messages. Each offset is still redelivered exactly once.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 'v1.1.1',
     date: '2026-12-28',
     summary: 'A producer fix and a CI gate for releases. Includes everything in v1.1.0.',
