@@ -54,6 +54,17 @@ export function Faults() {
           </tbody>
         </table>
       </div>
+
+      <h2 className="text-xl md:text-2xl font-semibold text-slate-100 mb-4 mt-10">Crash Recovery</h2>
+      <ul className="list-disc list-inside text-slate-300 space-y-3 mb-8 ml-2">
+        <li><strong>Corrupt records are detected.</strong> Both the Raft log and message segments carry a CRC32C per record. On startup the Raft log discards a damaged record and everything after it, and the node re-fetches that tail from the leader.</li>
+        <li><strong>A flush checkpoint marks what is durable.</strong> <code>.flush-checkpoint</code> holds the highest Raft index whose messages and consumer offsets are fsynced. Compaction never passes it.</li>
+        <li><strong>The offsets file is crash-safe.</strong> It is written to a temp file, fsynced, then atomically renamed, so a power loss cannot leave it empty or half-written.</li>
+        <li><strong>Recent writes are replayed.</strong> After a crash the broker re-applies Raft entries newer than the flush checkpoint (up to about one second). Messages that were applied but not yet fsynced are restored, not lost.</li>
+        <li><strong>Atomic batches finish or roll back.</strong> A cross-topic batch writes <code>.atomic-pending-&lt;index&gt;</code> before its first segment write and <code>.atomic-done-&lt;index&gt;</code> after its last. Recovery truncates a batch that has the first marker but not the second.</li>
+        <li><strong>Invalid entries cannot crash the cluster.</strong> A committed entry that fails validation is rejected the same way on every node and skipped, rather than stopping the broker.</li>
+        <li><strong>Consumer group state is rebuilt.</strong> Leases and redelivery queues are in memory. When a node becomes leader, it rebuilds group state from the replicated committed offsets, so uncommitted messages are delivered again.</li>
+      </ul>
     </div>
   );
 }

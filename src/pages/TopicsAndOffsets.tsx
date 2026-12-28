@@ -13,6 +13,11 @@ export function TopicsAndOffsets() {
       <p className="text-slate-300 mb-6 leading-relaxed">
         A topic is the fundamental unit of organization in DRMQ. It is an ordered sequence of messages identified by a human-readable name (e.g., <code>orders</code>, <code>payments</code>, or <code>sensor-readings</code>). There are no partitions — the topic itself is the single, strictly ordered log.
       </p>
+      <div className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-4 mb-6">
+        <p className="text-sm text-slate-300 leading-relaxed">
+          <strong>Topic names:</strong> 1 to 200 characters from <code>A-Z a-z 0-9 . _ -</code>. The names <code>.</code>, <code>..</code>, <code>raft</code> and <code>__consumer_offsets</code>, and names ending in <code>.old</code>, <code>.snapshot-tmp</code> or <code>.snapshot-activate</code>, are reserved. Produce, consume, commit, nack and offset requests with an invalid name are rejected.
+        </p>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
         {[
           ['Append-only', 'Producers always append to the tail of the log. Existing messages are never modified or deleted before the retention window expires.'],

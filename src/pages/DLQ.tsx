@@ -17,7 +17,8 @@ export function DLQ() {
       <h3 className="text-xl font-semibold text-slate-200 mt-6 mb-3">DLQ topic naming</h3>
       <p className="text-slate-300 mb-4">DLQ topics follow the pattern <code>dlq.&lt;group&gt;.&lt;topic&gt;</code>. For example, if your consumer group is <code>order-processors</code> and the source topic is <code>orders</code>, failed messages land in:</p>
       <CodeBlock language="text" code={`dlq.order-processors.orders`} />
-      <p className="text-slate-300 mt-4 mb-8">You can change the prefix with the <code>--dlq-topic-prefix</code> broker flag (default <code>dlq.</code>).</p>
+      <p className="text-slate-300 mt-4 mb-4">You can change the prefix with the <code>--dlq-topic-prefix</code> broker flag (default <code>dlq.</code>).</p>
+      <p className="text-slate-300 mb-8">Topic names may only contain <code>A-Z a-z 0-9 . _ -</code>. If your group name contains other characters, each of them is replaced with <code>_</code> in the DLQ topic name. If a poison message cannot be read to copy it into the DLQ, the broker skips it so the group keeps moving.</p>
 
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">NACKing a Message</h2>
       <p className="text-slate-300 mb-4">Call <code>consumer.nack(topic, offset)</code> to explicitly reject a message. The method returns a boolean:</p>

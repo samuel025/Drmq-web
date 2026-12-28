@@ -47,4 +47,10 @@ export const NAVIGATION = [
       { name: 'Interactive CLI', href: '/docs/cli', icon: Terminal },
     ],
   },
+  {
+    title: 'Releases',
+    links: [
+      { name: 'Changelog', href: '/docs/changelog', icon: Book },
+    ],
+  },
 ];

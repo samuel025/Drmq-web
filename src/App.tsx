@@ -23,6 +23,7 @@ import { Monitoring } from './pages/Monitoring';
 import { CLI } from './pages/CLI';
 import { DLQ } from './pages/DLQ';
 import { CrossTopicAtomicity } from './pages/CrossTopicAtomicity';
+import { Changelog } from './pages/Changelog';
 
 function App() {
   return (
@@ -52,6 +53,7 @@ function App() {
           <Route path="cli" element={<CLI />} />
           <Route path="dlq" element={<DLQ />} />
           <Route path="atomicity" element={<CrossTopicAtomicity />} />
+          <Route path="changelog" element={<Changelog />} />
           <Route path="*" element={<Introduction />} />
         </Route>
       </Routes>

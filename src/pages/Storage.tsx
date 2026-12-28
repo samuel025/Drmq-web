@@ -18,8 +18,10 @@ export function Storage() {
 
       <ul className="list-disc list-inside text-slate-300 space-y-3 my-6 pl-4">
         <li>
-          <strong>Data File (<code>00000000000000000000.log</code>):</strong> Contains the raw serialized
-          message payloads along with a binary header (length prefix).
+          <strong>Data File (<code>00000000000000000000.log</code>):</strong> Contains the serialized
+          messages. Each record is a length prefix, a <strong>CRC32C checksum</strong>, and the payload.
+          A record that fails its checksum is reported as corrupt instead of being parsed as a message.
+          Segments written by older releases (no checksum) are still readable.
         </li>
       </ul>
 
@@ -30,6 +32,26 @@ export function Storage() {
         When a consumer requests a specific offset, the broker binary-searches the in-memory index to find the 
         nearest byte boundary before performing a short linear scan on disk.
       </p>
+      <p className="text-slate-300 mb-8 leading-relaxed">
+        The index adds an entry about every <code>64 KiB</code> of log (plus one at the start of each segment),
+        so the length of the final scan is bounded by bytes rather than by message count. This keeps seeks
+        fast whether messages are 100 bytes or several megabytes.
+      </p>
+
+      <h2 className="text-xl md:text-2xl font-semibold text-slate-100 mb-4 mt-10">Durability and the Flush Checkpoint</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        By default (<code>--log-segment-fsync=false</code>) message writes go to the OS page cache and are
+        flushed in the background. To make that safe, the broker periodically (about once per second) fsyncs
+        the segments and the consumer offsets, then records the highest Raft index that is now durable in
+        <code>&lt;dataDir&gt;/.flush-checkpoint</code>.
+      </p>
+      <div className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-5 mb-8">
+        <ul className="list-disc list-inside text-slate-300 text-sm leading-relaxed space-y-2">
+          <li><strong>Compaction is bounded by the checkpoint.</strong> The Raft log is never trimmed past an entry whose effects are not yet durable in the message store.</li>
+          <li><strong>Restart replays the tail.</strong> On startup the broker discards segment records past the checkpoint and re-applies those entries from the Raft log. After a crash, up to about one second of recent entries is replayed.</li>
+          <li><strong>Snapshots checkpoint too.</strong> Installing a snapshot, and a clean shutdown, both write a checkpoint.</li>
+        </ul>
+      </div>
 
       <h2 className="text-xl md:text-2xl font-semibold text-slate-100 mb-4 mt-10">Compaction Candidate Files</h2>
       <div className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-5 mb-10">

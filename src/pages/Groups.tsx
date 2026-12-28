@@ -109,6 +109,14 @@ c2.subscribe("orders");
         </div>
       </div>
 
+      <h3 className="text-xl font-semibold text-slate-200 mt-8 mb-3">Lease rules</h3>
+      <ul className="list-disc list-inside text-slate-300 space-y-2 mb-8 ml-2">
+        <li><strong>Expired leases are redelivered first.</strong> The broker keeps a queue of ranges whose lease expired and serves them before fresh messages. The dispatch position only moves forward, so a message is not delivered repeatedly because the position was rewound.</li>
+        <li><strong>Partial commits are fine.</strong> If you commit part of a lease, the uncommitted remainder stays leased to you. A commit offset beyond your lease is clamped to it.</li>
+        <li><strong>You can only NACK what you hold.</strong> A NACK for an offset outside your own lease is ignored, so one consumer cannot reject another's messages.</li>
+        <li><strong>Failover redelivers.</strong> Lease state is held in memory on the leader. When leadership moves, the new leader rebuilds the group from the replicated committed offset, and anything not yet committed is delivered again.</li>
+      </ul>
+
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Designing Idempotent Consumers</h2>
       <p className="text-slate-300 mb-4 leading-relaxed">Because the same message can arrive more than once under at-least-once semantics, your processing logic must be safe to run multiple times with the same input. Common patterns:</p>
       <div className="space-y-3 mb-8">
@@ -149,7 +157,7 @@ c2.subscribe("orders");
     }
 }`} />
       <div className="bg-blue-500/10 rounded-lg p-4 mt-4">
-        <p className="text-sm text-blue-200/80"><strong>Note:</strong> The DLQ topic name follows the pattern <code>dlq.&lt;groupName&gt;.&lt;originalTopic&gt;</code>. Subscribe a separate consumer to that topic to inspect, retry, or alert on failed messages.</p>
+        <p className="text-sm text-blue-200/80"><strong>Note:</strong> The DLQ topic name follows the pattern <code>dlq.&lt;groupName&gt;.&lt;originalTopic&gt;</code>. Subscribe a separate consumer to that topic to inspect, retry, or alert on failed messages. Characters in the group name outside <code>A-Z a-z 0-9 . _ -</code> are replaced with <code>_</code> so the DLQ topic name is always valid.</p>
       </div>
     </div>
   );
