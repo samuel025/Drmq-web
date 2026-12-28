@@ -28,8 +28,8 @@ export function CrossTopicAtomicity() {
         <ol className="list-decimal list-inside text-slate-300 space-y-3">
           <li><strong>Raft Consensus:</strong> The atomic batch is appended to the Raft log as a single entry and replicated across the cluster.</li>
           <li><strong>Application Phase:</strong> Once a quorum is reached, the leader applies the entry, appending the messages into their respective topic segments.</li>
-          <li><strong>Durability Marker:</strong> After all segments are written, a <code>.atomic-done</code> completion marker is created and the cross-topic batch becomes visible to consumers.</li>
-          <li><strong>Crash Recovery:</strong> If a crash occurs during step 2 before the marker is written, the broker detects the partial apply on reboot and safely truncates the unfinished batch.</li>
+          <li><strong>Durability Marker:</strong> The batch is validated before anything is written, and a <code>.atomic-pending-&lt;index&gt;</code> marker is created. After all segments are written, a <code>.atomic-done-&lt;index&gt;</code> completion marker is created and the cross-topic batch becomes visible to consumers.</li>
+          <li><strong>Crash Recovery:</strong> If a crash occurs during step 2 before the done marker is written, the broker finds a pending marker with no done marker on reboot and safely truncates the unfinished batch.</li>
         </ol>
       </div>
 

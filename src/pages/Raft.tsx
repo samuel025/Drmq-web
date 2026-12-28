@@ -58,11 +58,29 @@ export function Raft() {
         </p>
       </div>
 
+      <h2 className="text-xl md:text-2xl font-semibold text-slate-100 mb-4 mt-10">Leader No-Op and Safe Commit</h2>
+      <p className="text-slate-300 mb-8 leading-relaxed">
+        A leader may only count replicas to commit entries from its <em>own</em> term. When a node wins an election
+        it therefore appends a no-op entry immediately. Once that entry is committed, every earlier entry the leader
+        holds is committed with it, and clients that were waiting across the election get a definite answer.
+      </p>
+
+      <h2 className="text-xl md:text-2xl font-semibold text-slate-100 mb-4 mt-10">Log Integrity</h2>
+      <p className="text-slate-300 mb-8 leading-relaxed">
+        Each record in <code>raft.log</code> is stored as a length, a <code>CRC32C</code> checksum and the payload.
+        On startup, a record whose checksum does not match is discarded together with everything after it, and the
+        node catches the missing tail up from the leader. Logs written by older releases (without checksums) are
+        still read correctly.
+        Truncating the log for a conflicting leader is safe against concurrent readers and compaction.
+      </p>
+
       <h2 className="text-xl md:text-2xl font-semibold text-slate-100 mb-4 mt-10">Log Compaction & Incremental State Reconstruction</h2>
       <p className="text-slate-300 mb-4 leading-relaxed">
         The Raft log grows continuously as messages are appended. To prevent unbounded disk usage,
         DRMQ compacts the <code>RaftLog</code> by truncating entries that have already been applied 
-        to the persistent <code>MessageStore</code> (capped at a 512MB threshold).
+        to the persistent <code>MessageStore</code> (capped at a 512MB threshold). Compaction never passes the
+        <strong> flush checkpoint</strong>, the highest index whose effects are already fsynced to disk
+        (see <em>Storage Engine</em>).
       </p>
       
       <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-6 my-6">
