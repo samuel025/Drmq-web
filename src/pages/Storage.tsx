@@ -91,7 +91,7 @@ export function Storage() {
           <strong>Group Mode</strong> needs one node to decide who owns which offsets, otherwise two followers could lease the same message to two consumers. That job stays with the leader: a group poll sent to a follower is rejected with <code>NOT_LEADER</code> and the client redirects.
         </p>
         <p className="text-cyan-200/80 text-sm leading-relaxed">
-          Group consumers can still move the byte-serving off the leader. With <code>consumer.setFetchFromFollowers(true)</code> (off by default) the leader answers a poll with only the leased offset range, and the client fetches that range from another node in its bootstrap list. Ordering, redelivery and the no-duplicate rules are unchanged. If the follower is unreachable, behind, or missing the data, the client falls back to the leader. This helps when the leader is the bottleneck and the followers have spare capacity; each poll costs an extra request, so leave it off otherwise.
+          Group consumers can still move the byte-serving off the leader. With <code>consumer.setFetchFromFollowers(true)</code> (off by default) the leader answers a poll with only the leased offset range, and the client fetches that range from another node in its bootstrap list. Ordering, redelivery and the no-duplicate rules are unchanged. If the follower is unreachable, behind, or missing the data, the client falls back to the leader. This helps when the leader is the bottleneck and the followers have spare capacity; each poll costs an extra request, so leave it off otherwise. With InfinityLog enabled the leader cannot always work out a lease from local files, so it returns the messages itself and the client uses them as they are.
         </p>
       </div>
 

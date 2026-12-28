@@ -10,6 +10,49 @@ type Release = {
 
 const RELEASES: Release[] = [
   {
+    version: 'v1.2.1',
+    date: '2026-12-28',
+    summary: 'Tiered storage (InfinityLog) fixes. If you archive segments to S3, upgrade.',
+    sections: [
+      {
+        heading: 'Fixed',
+        tone: 'text-emerald-400',
+        entries: [
+          {
+            title: 'Reads at the end of the log no longer hang with tiered storage on',
+            body: 'With an S3 archive configured, any read that wanted more messages than existed (a consumer at the tail, or a read of archived history) could loop forever, listing the bucket hundreds of thousands of times a second. The archive is now only consulted where data can actually be missing.',
+          },
+          {
+            title: 'Messages are no longer skipped while a segment is uploading',
+            body: 'An expired segment was removed from the local log before its upload started, so for the length of the upload a read of its offsets found nothing and skipped ahead. It now stays readable until the upload succeeds, and a failed upload leaves it in place. The message cache hid this for recent data; it showed after a restart.',
+          },
+          {
+            title: 'An unreachable archive no longer causes skipped messages',
+            body: 'If S3 could not be read, the broker treated that as "no such data" and moved to the next local segment. It now returns what it has and the consumer asks again.',
+          },
+        ],
+      },
+      {
+        heading: 'Changed',
+        tone: 'text-slate-300',
+        entries: [
+          {
+            title: 'Nodes share the archive safely',
+            body: 'All nodes archive to the same key. An existing object of the same size is not uploaded again, and one of a different size is never overwritten (the local copy is kept and an error is logged).',
+          },
+          {
+            title: 'Archive reads are bounded',
+            body: 'The archive listing is read once per topic instead of on every miss. Segments fetched back from the archive are capped on local disk (--s3-max-restored-segments, default 16). S3 requests time out after --s3-timeout-ms (default 120000).',
+          },
+          {
+            title: 'Follower fetch and tiered storage',
+            body: 'With InfinityLog enabled the leader returns the messages itself instead of a bare lease, so setFetchFromFollowers has no effect there. Nothing breaks.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 'v1.2.0',
     date: '2026-12-28',
     summary: 'Consumer groups scale better when several consumers poll at once, and can optionally read message bytes from followers.',

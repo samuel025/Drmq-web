@@ -94,6 +94,12 @@ raft.compact.threshold=5000`} />
       <ParamField name="--s3-archive-endpoint" type="string" defaultValue="(none)">
         <p>An optional endpoint override to connect to non-AWS S3 providers. For example: <code>https://&lt;ACCOUNT_ID&gt;.r2.cloudflarestorage.com</code> (Cloudflare R2) or <code>http://localhost:9000</code> (MinIO).</p>
       </ParamField>
+      <ParamField name="--s3-timeout-ms" type="long" defaultValue="120000">
+        <p>Upper bound for one S3 request (an upload, a download or a listing). If the archive does not answer in time the request fails instead of holding a consumer or the retention thread indefinitely. Raise it if your segments are large and your link is slow.</p>
+      </ParamField>
+      <ParamField name="--s3-max-restored-segments" type="int" defaultValue="16">
+        <p>How many segments fetched back from the archive are kept on local disk. When the limit is exceeded the oldest restored segments are deleted locally again; they remain in the archive, so nothing is lost.</p>
+      </ParamField>
 
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-6">Cluster and Raft</h2>
       <ParamField name="--peers" type="string" defaultValue="(none)">
@@ -228,7 +234,9 @@ metrics.path=/metrics`} />
                 ['--raft-fsync-enabled', 'boolean', 'true', 'Force Raft log disk flush'],
                 ['--s3-archive-bucket', 'string', '(none)', 'Enable InfinityLog tiered storage'],
                 ['--s3-archive-region', 'string', 'us-east-1', 'Cloud region'],
-                ['--s3-archive-endpoint', 'string', '(none)', 'Custom endpoint for R2/MinIO/Spaces']
+                ['--s3-archive-endpoint', 'string', '(none)', 'Custom endpoint for R2/MinIO/Spaces'],
+                ['--s3-timeout-ms', 'long', '120000', 'Timeout for one S3 request'],
+                ['--s3-max-restored-segments', 'int', '16', 'Archived segments kept on local disk after a read']
               ].map(([arg, type, def, desc]) => (
                 <tr key={arg} className="hover:bg-slate-700/20 transition-colors">
                   <td className="px-6 py-4 font-mono text-cyan-400 font-semibold align-top">{arg}</td>
