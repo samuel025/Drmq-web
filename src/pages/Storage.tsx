@@ -79,19 +79,19 @@ export function Storage() {
         </p>
       </div>
 
-      <h2 className="text-xl md:text-2xl font-semibold text-slate-100 mb-4 mt-10">Follower Reads (Single Mode Only)</h2>
+      <h2 className="text-xl md:text-2xl font-semibold text-slate-100 mb-4 mt-10">Follower Reads</h2>
       <p className="text-slate-300 mb-4 leading-relaxed">
-        While the Raft Leader must handle 100% of the write traffic, DRMQ allows <strong>Single Mode</strong> consumers to completely bypass the leader for read operations. This dramatically increases the overall read-throughput of your cluster.
+        The Raft Leader must handle all write traffic, but reads do not have to go through it. Because the <code>MessageStore</code> is replicated to every node, any follower can serve a plain <code>ConsumeRequest</code> from its local copy.
       </p>
       <div className="bg-cyan-900/10 border border-cyan-800/30 rounded-lg p-5">
         <p className="text-cyan-200/80 text-sm leading-relaxed mb-4">
-          Because the <code>MessageStore</code> is asynchronously replicated by Raft across all nodes, any Follower node can serve a raw, uncoordinated <code>ConsumeRequest</code> using its local, replicated copy of the MessageStore. This means a 5-node cluster has 5x the read capacity of a 1-node cluster for Single Mode replay or analytics workloads.
+          <strong>Single Mode</strong> consumers can read from followers directly, which spreads replay and analytics load across the cluster.
         </p>
-        <p className="text-cyan-200/80 text-sm leading-relaxed font-semibold">
-          Note: Follower Reads are intentionally disabled for Group Mode!
+        <p className="text-cyan-200/80 text-sm leading-relaxed mb-4">
+          <strong>Group Mode</strong> needs one node to decide who owns which offsets, otherwise two followers could lease the same message to two consumers. That job stays with the leader: a group poll sent to a follower is rejected with <code>NOT_LEADER</code> and the client redirects.
         </p>
-        <p className="text-cyan-200/80 text-sm leading-relaxed mt-2">
-          If Group Mode consumers were allowed to fetch from followers, two different followers could independently grant leases for the exact same message to two different consumers, completely destroying ordering and exactly-once delivery semantics. To prevent this, if a Group Mode consumer attempts to poll a follower, the follower rejects the request with a <code>NOT_LEADER</code> payload, and the client automatically redirects to the current Leader.
+        <p className="text-cyan-200/80 text-sm leading-relaxed">
+          Group consumers can still move the byte-serving off the leader. With <code>consumer.setFetchFromFollowers(true)</code> (off by default) the leader answers a poll with only the leased offset range, and the client fetches that range from another node in its bootstrap list. Ordering, redelivery and the no-duplicate rules are unchanged. If the follower is unreachable, behind, or missing the data, the client falls back to the leader. This helps when the leader is the bottleneck and the followers have spare capacity; each poll costs an extra request, so leave it off otherwise.
         </p>
       </div>
 

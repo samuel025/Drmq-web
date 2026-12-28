@@ -56,7 +56,7 @@ export function ClusterMode() {
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Leader Writes and Follower-Based Reads</h2>
       <ul className="list-disc list-inside text-slate-300 space-y-3 mb-8 ml-2">
         <li><strong>All writes go to the leader.</strong> If a producer or consumer sends a request to a follower, the follower responds with <code>NOT_LEADER:&lt;leaderAddress&gt;</code>. The client library redirects automatically.</li>
-        <li><strong>Group-mode consumers must use the leader.</strong> When a <code>DRMQConsumer</code> is constructed with a consumer group, the broker checks <code>isLeader()</code> and returns <code>NOT_LEADER</code> if on a follower.</li>
+        <li><strong>Group-mode consumers coordinate through the leader.</strong> The leader decides which offsets each consumer owns, so a group request sent to a follower gets <code>NOT_LEADER</code> and the client redirects. With <code>setFetchFromFollowers(true)</code> the consumer takes its lease from the leader but reads the message bytes from another node.</li>
         <li><strong>Single-mode consumers can read from followers.</strong> Consumers that use <code>setGroupMode(false)</code> skip the leader check and read directly from the local <code>MessageStore</code>.</li>
       </ul>
 

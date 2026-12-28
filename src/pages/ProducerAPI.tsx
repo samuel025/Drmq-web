@@ -123,6 +123,7 @@ DRMQConsumer(String host, int port)                        // single broker`} />
           ['connect()', 'void', 'Opens a TCP connection to one of the bootstrap brokers.'],
           ['setAutoCommit(boolean)', 'void', 'When true, commits the last offset in each poll() batch automatically. Default: false.'],
           ['setGroupMode(boolean)', 'void', 'Set to false for single-consumer mode and full manual offset control.'],
+          ['setFetchFromFollowers(boolean)', 'void', 'Group mode only. Take the lease from the leader but fetch the message bytes from another node, falling back to the leader if it cannot serve them. Default: false.'],
           ['subscribe(String topic)', 'void', 'Subscribe to topic. Broker assigns offsets in group mode.'],
           ['subscribe(String topic, long fromOffset)', 'void', 'Subscribe starting from fromOffset. Use 0 to replay from the beginning.'],
           ['seekByTime(String topic, long timestamp)', 'void', 'Seek to the first message at or after the given Unix epoch timestamp (ms).'],

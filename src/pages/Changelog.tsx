@@ -12,8 +12,18 @@ const RELEASES: Release[] = [
   {
     version: 'Unreleased',
     date: 'on main, not yet tagged',
-    summary: 'Consumer groups scale better when several consumers poll at once.',
+    summary: 'Consumer groups scale better when several consumers poll at once, and can optionally read message bytes from followers.',
     sections: [
+      {
+        heading: 'Added',
+        tone: 'text-emerald-400',
+        entries: [
+          {
+            title: 'Group consumers can fetch messages from followers (opt-in)',
+            body: 'DRMQConsumer.setFetchFromFollowers(true) makes the leader grant only the lease, the offset range a consumer owns, and the client reads that range from another node, falling back to the leader if that node is unreachable, behind or missing the data. The leader still decides ownership, so ordering, redelivery and exactly-once-per-lease behaviour are unchanged. Off by default; older clients and brokers keep working.',
+          },
+        ],
+      },
       {
         heading: 'Performance',
         tone: 'text-cyan-400',
