@@ -10,6 +10,33 @@ type Release = {
 
 const RELEASES: Release[] = [
   {
+    version: 'v1.2.3',
+    date: '2026-12-29',
+    summary: 'Consumer-group commit fix. If you use consumer groups with manual commits across a leader change, upgrade.',
+    sections: [
+      {
+        heading: 'Fixed',
+        tone: 'text-emerald-400',
+        entries: [
+          {
+            title: 'A commit from a consumer whose lease the leader never granted was applied anyway',
+            body: 'After a leader change the new leader has no record of the leases the old leader handed out, and a commit from a consumer that held one was written straight to the group's offset. One consumer could therefore move the group past ranges other consumers were still processing, and those messages were never redelivered. In a test, a stale commit moved the group to offset 200 while another consumer's offsets 0 to 99 were unprocessed. Such a commit is now rejected with a LEASE_LOST error and the messages are redelivered. A commit after the lease expired, which used to return success and do nothing, now fails the same way. Repeating a commit that already took effect is still accepted.',
+          },
+        ],
+      },
+      {
+        heading: 'Changed',
+        tone: 'text-amber-400',
+        entries: [
+          {
+            title: 'Commits that name a consumer are checked against its leases',
+            body: 'commit() throws when the broker no longer holds the lease (message starts with LEASE_LOST); treat it as not committed. To set a group's offset without acknowledging messages, use the new DRMQConsumer.setCommittedOffset(topic, offset) in Java. seekByTime uses it in the Java, Go, Python and TypeScript clients. A commit() with no earlier poll is now rejected as an acknowledgement. Python and TypeScript commit() take acknowledge=False for the same purpose.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 'v1.2.2',
     date: '2026-12-28',
     summary: 'Snapshot recovery fixes. If a follower can fall far behind the leader, upgrade.',

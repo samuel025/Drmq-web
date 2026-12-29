@@ -33,7 +33,7 @@ export function DeliveryGuarantees() {
 
       <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4 mb-8">
         <p className="text-sm text-amber-200/80 leading-relaxed">
-          <strong>Handle failures from <code>commit()</code> and <code>nack()</code>.</strong> If the broker rejects an explicit commit or nack (for example an invalid topic or an offset the group does not hold), the call throws an <code>IOException</code> instead of appearing to succeed. Treat that as "not committed": the message will be delivered again. Temporary <code>NOT_LEADER</code> responses are retried for you. Auto-commit inside <code>poll()</code> is best effort and does not throw.
+          <strong>Handle failures from <code>commit()</code> and <code>nack()</code>.</strong> If the broker rejects an explicit commit or nack (for example an invalid topic or an offset the group does not hold), the call throws an <code>IOException</code> instead of appearing to succeed. Treat that as "not committed": the message will be delivered again. A commit whose lease has expired, or that the current leader never granted (for example right after a leader change), fails with a message starting <code>LEASE_LOST</code>; the messages will be delivered again. To set a group's offset without acknowledging messages, use <code>setCommittedOffset(topic, offset)</code>. Temporary <code>NOT_LEADER</code> responses are retried for you. Auto-commit inside <code>poll()</code> is best effort and does not throw.
         </p>
       </div>
 
