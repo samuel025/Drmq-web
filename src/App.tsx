@@ -54,6 +54,7 @@ function App() {
           <Route path="dlq" element={<DLQ />} />
           <Route path="atomicity" element={<CrossTopicAtomicity />} />
           <Route path="changelog" element={<Changelog />} />
+          <Route path="changelog/:version" element={<Changelog />} />
           <Route path="*" element={<Introduction />} />
         </Route>
       </Routes>

@@ -43,10 +43,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                       <NavLink
                         to={link.href}
                         onClick={onClose}
-                        end={link.href === '/docs'}
+                        end={link.href === '/docs' || link.href === '/docs/changelog'}
                         className={({ isActive }) => `
-                          block w-full pl-3.5 before:pointer-events-none before:absolute before:-left-1 before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full
-                          text-sm transition-colors cursor-pointer
+                          block w-full ${'sub' in link && link.sub ? 'pl-7 font-mono text-xs' : 'pl-3.5 text-sm'} before:pointer-events-none before:absolute before:-left-1 before:top-1/2 before:h-1.5 before:w-1.5 before:-translate-y-1/2 before:rounded-full
+                          transition-colors cursor-pointer
                           ${isActive 
                             ? 'font-semibold text-cyan-400 before:bg-cyan-400' 
                             : 'text-slate-400 hover:text-slate-200 hover:before:bg-slate-500 before:hidden hover:before:block'

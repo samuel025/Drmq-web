@@ -1,3 +1,4 @@
+import { RELEASES, releasePath } from '../data/releases';
 import { Book, Cpu, Layers, HardDrive, Network, Settings, Terminal, ShieldAlert } from 'lucide-react';
 
 export const NAVIGATION = [
@@ -51,6 +52,7 @@ export const NAVIGATION = [
     title: 'Releases',
     links: [
       { name: 'Changelog', href: '/docs/changelog', icon: Book },
+      ...RELEASES.map((r) => ({ name: r.version, href: releasePath(r.version), icon: Book, sub: true })),
     ],
   },
 ];
