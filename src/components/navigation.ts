@@ -36,6 +36,7 @@ export const NAVIGATION = [
     links: [
       { name: 'Raft Consensus', href: '/docs/raft', icon: Cpu },
       { name: 'Storage Engine', href: '/docs/storage', icon: HardDrive },
+      { name: 'Security', href: '/docs/security', icon: ShieldAlert },
       { name: 'Fault Tolerance', href: '/docs/faults', icon: ShieldAlert },
     ],
   },

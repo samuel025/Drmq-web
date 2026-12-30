@@ -14,6 +14,7 @@ import { TypeScriptClient } from './pages/TypeScriptClient';
 import { GoClient } from './pages/GoClient';
 import { Raft } from './pages/Raft';
 import { Storage } from './pages/Storage';
+import { Security } from './pages/Security';
 import { Groups } from './pages/Groups';
 import { TopicsAndOffsets } from './pages/TopicsAndOffsets';
 import { ClusterMode } from './pages/ClusterMode';
@@ -44,6 +45,7 @@ function App() {
           <Route path="go-client" element={<GoClient />} />
           <Route path="raft" element={<Raft />} />
           <Route path="storage" element={<Storage />} />
+          <Route path="security" element={<Security />} />
           <Route path="groups" element={<Groups />} />
           <Route path="topics-and-offsets" element={<TopicsAndOffsets />} />
           <Route path="cluster-mode" element={<ClusterMode />} />

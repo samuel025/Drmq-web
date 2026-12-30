@@ -101,6 +101,21 @@ raft.compact.threshold=5000`} />
         <p>How many segments fetched back from the archive are kept on local disk. When the limit is exceeded the oldest restored segments are deleted locally again; they remain in the archive, so nothing is lost.</p>
       </ParamField>
 
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-6">Security</h2>
+      <p className="text-slate-300 mb-6 leading-relaxed text-sm">See the <a href="#/docs/security" className="text-cyan-400 hover:underline">Security</a> page for a full walkthrough.</p>
+      <ParamField name="--tls-cert" type="path" defaultValue="(none)">
+        <p>PEM certificate chain this broker presents to clients and to other brokers. Setting it turns TLS on for the broker port and needs <code>--tls-key</code>.</p>
+      </ParamField>
+      <ParamField name="--tls-key" type="path" defaultValue="(none)">
+        <p>The private key for <code>--tls-cert</code>, in PKCS#8 PEM format.</p>
+      </ParamField>
+      <ParamField name="--tls-trust-cert" type="path" defaultValue="(JVM trust store)">
+        <p>PEM file of the certificates this broker trusts when it connects to its peers: your CA or the shared self-signed certificate. Needs TLS to be enabled.</p>
+      </ParamField>
+      <ParamField name="--auth-token" type="string" defaultValue="$DRMQ_AUTH_TOKEN">
+        <p>A shared secret every client and peer must send first. Also the bearer token for the admin HTTP API. Prefer the <code>DRMQ_AUTH_TOKEN</code> environment variable, because a flag value shows in the process list. In a properties file: <code>tls.cert</code>, <code>tls.key</code>, <code>tls.trust.cert</code>, <code>auth.token</code>.</p>
+      </ParamField>
+
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-6">Cluster and Raft</h2>
       <ParamField name="--peers" type="string" defaultValue="(none)">
         <p className="mb-3">A comma-separated list of peer broker addresses used to form a Raft cluster. Omitting this flag starts the broker in single-node mode with no Raft replication. Required for cluster mode.</p>
@@ -236,7 +251,11 @@ metrics.path=/metrics`} />
                 ['--s3-archive-region', 'string', 'us-east-1', 'Cloud region'],
                 ['--s3-archive-endpoint', 'string', '(none)', 'Custom endpoint for R2/MinIO/Spaces'],
                 ['--s3-timeout-ms', 'long', '120000', 'Timeout for one S3 request'],
-                ['--s3-max-restored-segments', 'int', '16', 'Archived segments kept on local disk after a read']
+                ['--s3-max-restored-segments', 'int', '16', 'Archived segments kept on local disk after a read'],
+                ['--tls-cert', 'path', '(none)', 'PEM certificate chain; enables TLS'],
+                ['--tls-key', 'path', '(none)', 'PKCS#8 PEM private key'],
+                ['--tls-trust-cert', 'path', '(JVM trust)', 'Certificates trusted when connecting to peers'],
+                ['--auth-token', 'string', '$DRMQ_AUTH_TOKEN', 'Shared secret required from every client and peer']
               ].map(([arg, type, def, desc]) => (
                 <tr key={arg} className="hover:bg-slate-700/20 transition-colors">
                   <td className="px-6 py-4 font-mono text-cyan-400 font-semibold align-top">{arg}</td>
