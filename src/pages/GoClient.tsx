@@ -64,6 +64,8 @@ producer, err := drmq.NewProducer(drmq.ProducerConfig{
     LingerMs:         10,                // 10ms linger window (default: 5)
     MaxInflight:      10,                // max concurrent in-flight batches (default: 5)
     Logger:           slog.Default(),    // optional log/slog Logger
+    // DisableIdempotence: true,         // turn off de-duplication of resent messages (default: on)
+    // DeliveryTimeout: 30 * time.Second, // how long a send is retried before it fails (default: 30s)
 })
 if err != nil {
     log.Fatal(err)

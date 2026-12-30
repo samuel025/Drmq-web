@@ -23,7 +23,7 @@ export function ProducerAPI() {
 
       <hr className="border-slate-700/50 my-10" />
       <h2 className="text-2xl font-semibold text-slate-100 mb-4">DRMQProducer</h2>
-      <p className="text-slate-300 mb-6">Thread-safe. When it receives a <code>NOT_LEADER</code> redirect from a follower, it transparently reconnects to the leader and retries.</p>
+      <p className="text-slate-300 mb-6">Thread-safe. When it receives a <code>NOT_LEADER</code> redirect from a follower, it transparently reconnects to the leader and retries. Retries are de-duplicated: the client numbers each message, so a message stored before a failure is not stored again.</p>
 
       <h3 className="text-xl font-semibold text-slate-200 mt-6 mb-3">Constructors</h3>
       <CodeBlock language="java" code={`DRMQProducer(String bootstrapServers) // comma-separated host:port list
@@ -37,7 +37,10 @@ DRMQProducer()                        // defaults to localhost:9092`} />
           ['send(String topic, String message)', 'CompletableFuture<SendResult>', 'Encodes message as UTF-8 and asynchronously queues it for batching.'],
           ['send(String topic, byte[] payload)', 'CompletableFuture<SendResult>', 'Asynchronously queues a raw byte payload.'],
           ['send(String topic, byte[] payload, String key)', 'CompletableFuture<SendResult>', 'Sends raw bytes with an optional routing key (pass null to omit).'],
+          ['sendDerived(String topic, byte[] payload, String key, String sourceId, long sourceOffset)', 'CompletableFuture<SendResult>', 'Sends a message produced while processing another message, numbered by sourceId and the input offset. If the input is delivered again and processed again, the second output is stored once.'],
           ['sendAtomic(Map<String, byte[]> payloads)', 'CompletableFuture<Map<String, Long>>', 'Sends an atomic batch to multiple distinct topics. Guaranteed to commit or fail as a single unit at the Raft level.'],
+          ['setIdempotent(boolean idempotent)', 'void', 'Turns producer de-duplication on or off. On by default: a message the client resends is stored once.'],
+          ['setDeliveryTimeoutMs(long deliveryTimeoutMs)', 'void', 'How long a send is retried before its future fails. Default: 30000 (30 seconds).'],
           ['setLingerMs(long lingerMs)', 'void', 'Sets the max time the accumulator waits for more messages before flushing. Default: 5ms.'],
           ['setBatchSizeBytes(int batchSizeBytes)', 'void', 'Sets the max size of a single batch before eager flushing. Default: 16384 (16KB).'],
           ['isConnected()', 'boolean', 'Returns true when the underlying socket is open.'],

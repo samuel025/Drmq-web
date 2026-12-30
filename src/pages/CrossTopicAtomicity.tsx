@@ -33,6 +33,11 @@ export function CrossTopicAtomicity() {
         </ol>
       </div>
 
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Retries Do Not Duplicate an Atomic Write</h2>
+      <p className="text-slate-300 mb-8 leading-relaxed">
+        Each atomic request carries a producer id and a sequence number, so if the client resends it after a crash, a failover or a lost acknowledgement, the cluster recognises it and answers with the offsets of the first copy. The messages appear once in every topic, never twice in some of them. A producer process that restarts gets a new producer id, so a request it was still retrying when it died can be stored again.
+      </p>
+
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Code Examples</h2>
       <p className="text-slate-300 mb-4 leading-relaxed">
         The <code>sendAtomic()</code> API is available across all official DRMQ client SDKs. It accepts a map (or dictionary) of topic names to payloads.

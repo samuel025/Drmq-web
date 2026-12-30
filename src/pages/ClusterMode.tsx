@@ -84,7 +84,7 @@ consumer.subscribe("orders");`} />
         {[
           ['Client picks a random bootstrap server', 'On connect(), the client picks a random entry from the bootstrap list using ThreadLocalRandom to spread initial connection load across all nodes.'],
           ['Broker returns NOT_LEADER if needed', 'If the connected node is a follower and cannot serve the request, it responds with NOT_LEADER:<leaderHost>:<leaderPort>. The client immediately reconnects to the indicated leader.'],
-          ['Client rotates on connection failure', 'If the TCP connection drops entirely, the client rotates to the next server in the bootstrap list and retries up to MAX_RETRIES × bootstrap-server-count times.'],
+          ['Client rotates on connection failure', 'If the TCP connection drops entirely, the client rotates to the next server in the bootstrap list and retries up to MAX_RETRIES × bootstrap-server-count times. A resent message keeps its producer id and sequence number, so the cluster stores it once even if the first attempt had succeeded.'],
         ].map(([title, desc]) => (
           <div key={title} className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-4">
             <h3 className="font-semibold text-slate-200 mb-2">{title}</h3>

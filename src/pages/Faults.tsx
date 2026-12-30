@@ -62,6 +62,8 @@ export function Faults() {
         <li><strong>The offsets file is crash-safe.</strong> It is written to a temp file, fsynced, then atomically renamed, so a power loss cannot leave it empty or half-written.</li>
         <li><strong>Recent writes are replayed.</strong> After a crash the broker re-applies Raft entries newer than the flush checkpoint (up to about one second). Messages that were applied but not yet fsynced are restored, not lost.</li>
         <li><strong>Atomic batches finish or roll back.</strong> A cross-topic batch writes <code>.atomic-pending-&lt;index&gt;</code> before its first segment write and <code>.atomic-done-&lt;index&gt;</code> after its last. Recovery truncates a batch that has the first marker but not the second.</li>
+        <li><strong>Resent writes are not stored twice.</strong> The leader keeps the producer id and sequence of what it has stored, and saves that record with each flush checkpoint, so a resend after a crash or failover is recognised, including after a restart. A broker that rejoins through a snapshot install starts without it.</li>
+        <li><strong>Stopping a broker mid-write does not exit the process.</strong> If a stop interrupts a write, the node stops and applies that entry again on the next start.</li>
         <li><strong>Invalid entries cannot crash the cluster.</strong> A committed entry that fails validation is rejected the same way on every node and skipped, rather than stopping the broker.</li>
         <li><strong>Consumer group state is rebuilt.</strong> Leases and redelivery queues are in memory. When a node becomes leader, it rebuilds group state from the replicated committed offsets, so uncommitted messages are delivered again.</li>
       </ul>

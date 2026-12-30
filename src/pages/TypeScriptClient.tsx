@@ -45,7 +45,12 @@ npx tsc`} />
 const producer = new DRMQProducer("localhost:9092");
 
 // Cluster — production
-const producer = new DRMQProducer("broker1:9092,broker2:9093,broker3:9094");`} />
+const producer = new DRMQProducer("broker1:9092,broker2:9093,broker3:9094");
+
+// Optional: idempotent (default true) makes a resent message be stored once;
+// deliveryTimeoutMs (default 30000) is how long a send is retried before it fails.
+producer.idempotent = true;
+producer.deliveryTimeoutMs = 30000;`} />
 
       <h3 className="text-xl font-semibold text-slate-200 mt-6 mb-3">Methods</h3>
       <div className="space-y-3 mb-6">

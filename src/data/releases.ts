@@ -13,7 +13,7 @@ export const RELEASES: Release[] = [
     version: 'v1.4.0',
     date: '2026-12-30',
     summary: 'Producers no longer store a message twice when they resend it, atomic sends get the same protection, and Java pipelines can write one output per input however often the input is redelivered. Also fixes a broker exit during shutdown and two dashboard feed problems.',
-    upgrade: 'Upgrade every broker before relying on de-duplication: a broker on an older version does not record the numbers. Clients and brokers of different versions still work together, without the protection.',
+    upgrade: 'Upgrade every broker before relying on de-duplication: a broker on an older version does not record the numbers.',
     sections: [
       {
         heading: 'Added',

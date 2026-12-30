@@ -41,7 +41,11 @@ cd drmq-python-client`} />
 producer = DRMQProducer("localhost:9092")
 
 # Cluster — production
-producer = DRMQProducer("broker1:9092,broker2:9093,broker3:9094")`} />
+producer = DRMQProducer("broker1:9092,broker2:9093,broker3:9094")
+
+# Optional: idempotent=True (default) makes a resent message be stored once;
+# delivery_timeout_ms=30000 (default) is how long a send is retried before it fails.
+producer = DRMQProducer("localhost:9092", idempotent=True, delivery_timeout_ms=30000)`} />
 
       <h3 className="text-xl font-semibold text-slate-200 mt-6 mb-3">Methods</h3>
       <div className="space-y-3 mb-6">

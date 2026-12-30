@@ -123,6 +123,7 @@ c2.subscribe("orders");
         {[
           ['Use a unique message key as an idempotency token', 'Producers can attach an optional key to each message. Read it via msg.key(). Store processed keys in a fast lookup (Redis, a database unique index) and skip any message whose key you have already handled.'],
           ['Use database upsert semantics', "Rather than inserting a new row, use an INSERT ... ON CONFLICT DO NOTHING or equivalent upsert. If the row already exists from a previous delivery, the duplicate write becomes a no-op."],
+          ['Pipelines that write to another topic', 'If your consumer reads one topic and writes results to another, send each output with sendDerived(topic, payload, key, sourceId, sourceOffset) using the input offset (Java client). A redelivered input then produces its output once. This covers what is written into DRMQ only.'],
           ['Use the offset as a natural idempotency key', 'Every message has a unique, stable offset() value within its topic. Record the highest offset you have successfully persisted per group; if an incoming message\'s offset is ≤ the recorded value, skip it.'],
         ].map(([title, desc]) => (
           <div key={title} className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-4">
