@@ -10,6 +10,62 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: 'v1.3.1',
+    date: '2026-12-30',
+    summary: 'Dashboard accuracy fixes: live brokers no longer shown as offline, dead ones no longer shown as healthy, and restarted brokers and new leaders appear correctly.',
+    upgrade: 'Upgrade the brokers and the dashboard together. A new dashboard reading an older broker cannot tell whether a broker it has no direct feed from is alive, so it shows that broker as offline.',
+    sections: [
+      {
+        heading: 'Fixed',
+        tone: 'text-emerald-400',
+        entries: [
+          {
+            title: 'Live brokers were shown as offline, and dead ones as healthy',
+            body: 'After every election the dashboard drew healthy followers as offline for a moment, while a follower that had really died kept showing as healthy and synced. The leader now reports whether each peer has answered recently, and the dashboard marks a broker offline only on that. Followers no longer report peer state they cannot know.',
+          },
+          {
+            title: 'A restarted broker could be missing from the dashboard for good',
+            body: 'If the dashboard\'s WebSocket port was still held by connections left over from the previous process, the new broker logged one error and ran without any dashboard feed, so it never showed up and never showed as leader. The port is now bound with address reuse and the bind is retried in the background.',
+          },
+          {
+            title: 'A new leader could be missed, and silent brokers froze the view',
+            body: 'The dashboard kept the last frame of a broker that had stopped talking, counted a broker twice when two addresses reached it, and could trust a stale leader. Frames older than five seconds are now dropped, each broker counts once, the leader is the one in the highest term, and a socket that delivers nothing for eight seconds is replaced. Reconnects back off up to eight seconds.',
+          },
+          {
+            title: 'Events from different brokers overwrote each other',
+            body: 'Each broker numbers its own events from 1 and the dashboard deduplicated by that number alone. Events are now keyed by the broker that reported them.',
+          },
+          {
+            title: 'Consumption served by followers was not counted',
+            body: 'Traffic figures came from the leader only, so reads served by followers were invisible. Rates, throughput, errors, connections and the history charts are now summed across brokers.',
+          },
+          {
+            title: 'Producer and consumer counts were guesses',
+            body: 'The broker estimated them from the connection count and the traffic split. It now labels each connection by the requests it sends, so followers that serve reads count their consumers correctly and Raft peers are never counted as clients.',
+          },
+          {
+            title: 'Clusters of more than three brokers were cut off',
+            body: 'The dashboard feed listed only two peers. All members are now listed and the topology spreads more than three nodes around a circle.',
+          },
+          {
+            title: 'Rates jumped when the timer ran late',
+            body: 'Per-second rates assumed exactly one second between samples. They now use the real elapsed time.',
+          },
+        ],
+      },
+      {
+        heading: 'Changed',
+        tone: 'text-amber-400',
+        entries: [
+          {
+            title: 'Cheaper replication-lag figure',
+            body: 'For a follower far behind, the dashboard feed no longer reads and parses thousands of Raft entries every second. A long lag is estimated from a small sample; a short one is still counted exactly.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 'v1.3.0',
     date: '2026-12-30',
     summary: 'Optional TLS and shared-token authentication for brokers and all four clients, and a producer fix. Both security options are off by default.',
