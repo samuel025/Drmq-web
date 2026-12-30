@@ -11,6 +11,31 @@ export function DeliveryGuarantees() {
         DRMQ provides <strong>at-least-once delivery</strong> for consumers operating in group mode. The broker guarantees that every acknowledged message will reach a consumer in the group at least one time, but it does not eliminate the possibility of a message arriving more than once.
       </p>
 
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Producer Retries Do Not Create Duplicates</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        Producers number every message with a producer id and a sequence. The leader keeps the numbers of what it has stored, so a resend after a crash, a failover or a lost acknowledgement is recognised: nothing is stored, and the answer carries the offset of the first copy. This is on by default in all four clients, and a send is retried for up to a delivery timeout (30 seconds by default) before its error reaches your code. Atomic sends across topics are numbered the same way.
+      </p>
+      <ul className="list-disc list-inside text-slate-300 space-y-2 mb-8 ml-2">
+        <li>A producer process that restarts gets a new producer id, so a message it was still retrying when it died can be stored again.</li>
+        <li>The cluster remembers the most recent sequence numbers of each producer and topic (up to 8,192), not all of them. A broker that rejoins through a snapshot install starts with none.</li>
+        <li>Upgrade every broker before relying on it. A broker on an older version does not record the numbers.</li>
+        <li>Delivery to consumers is still at-least-once.</li>
+      </ul>
+
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Read, Process, Write</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        A pipeline that reads one topic and writes results to another can produce two outputs for one input: it writes the output, crashes before committing, and the input is delivered again. In the Java client, <code>sendDerived</code> numbers the output by the input it came from, so the second output is recognised and stored once.
+      </p>
+      <CodeBlock
+        language="java"
+        code={`for (DRMQConsumer.ConsumedMessage msg : consumer.poll(100, 300)) {\n    byte[] result = transform(msg.payload());\n    producer.sendDerived("invoices", result, null, "billing:orders", msg.offset()).get();\n    consumer.commit("orders", msg.offset() + 1);\n}`}
+      />
+      <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4 mb-8">
+        <p className="text-sm text-amber-200/80 leading-relaxed">
+          This de-duplicates what is written into DRMQ only. Anything else your code does while processing, such as sending an email or writing to a database, happens again when the input is redelivered. Each input may produce at most one output per topic, and the cluster remembers only recent inputs, so it protects against redelivery, not against reprocessing a long history.
+        </p>
+      </div>
+
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">At-Least-Once Delivery</h2>
       <p className="text-slate-300 mb-4 leading-relaxed">
         A duplicate delivery happens when:

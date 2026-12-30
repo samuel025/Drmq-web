@@ -10,6 +10,64 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: 'v1.4.0',
+    date: '2026-12-30',
+    summary: 'Producers no longer store a message twice when they resend it, atomic sends get the same protection, and Java pipelines can write one output per input however often the input is redelivered. Also fixes a broker exit during shutdown and two dashboard feed problems.',
+    upgrade: 'Upgrade every broker before relying on de-duplication: a broker on an older version does not record the numbers. Clients and brokers of different versions still work together, without the protection.',
+    sections: [
+      {
+        heading: 'Added',
+        tone: 'text-cyan-400',
+        entries: [
+          {
+            title: 'Idempotent producers in all four clients',
+            body: 'Each client numbers its messages with a producer id and a sequence. The leader remembers what it has stored, so a resend after a crash, a failover or a lost acknowledgement is recognised and answered with the offset of the first copy instead of being stored again. It is on by default. A send is retried for up to a delivery timeout (30 seconds by default) before its error reaches your code. Use setIdempotent and setDeliveryTimeoutMs in Java, DisableIdempotence and DeliveryTimeout in Go, idempotent and delivery_timeout_ms in Python, and idempotent and deliveryTimeoutMs in TypeScript.',
+          },
+          {
+            title: 'Atomic sends are de-duplicated too',
+            body: 'A retried cross-topic atomic request is stored once in every topic, or in none, never twice in some of them.',
+          },
+          {
+            title: 'sendDerived for read-process-write in the Java client',
+            body: 'producer.sendDerived(topic, payload, key, sourceId, sourceOffset) numbers an output by the input it came from. If the input is delivered again and processed again, the second output is stored once. This covers what is written into DRMQ only: other side effects of your processing still happen again. See Delivery guarantees.',
+          },
+          {
+            title: 'The record of stored sequences survives restarts',
+            body: 'The leader\'s table of sequence numbers is saved with each flush checkpoint and loaded at start, so a broker restart does not make a resend look new.',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        tone: 'text-emerald-400',
+        entries: [
+          {
+            title: 'Stopping a broker in the middle of a write could exit the process',
+            body: 'Stopping a node interrupts the thread that applies entries. If that landed in the middle of a write, the failed write was treated as a corrupt state machine and the process exited with status 1. The node now logs it and stops; the entry is applied again on the next start.',
+          },
+          {
+            title: 'The dashboard used the wrong ports for peers',
+            body: 'Peer feed ports were derived from a fixed offset. They now come from the broker\'s own configured offset, so a changed WebSocket port or a Docker port mapping is followed.',
+          },
+          {
+            title: 'The dashboard kept retrying addresses that never connect',
+            body: 'After five failed attempts it stops and marks that broker as having no feed instead of retrying forever.',
+          },
+        ],
+      },
+      {
+        heading: 'Known limits of this release',
+        tone: 'text-amber-400',
+        entries: [
+          {
+            title: 'What this release does not cover',
+            body: 'A producer process that restarts gets a new producer id, so a message it was still retrying when it died can be stored again. The cluster remembers the most recent sequence numbers (up to 8,192 per producer and topic), and a broker that rejoins through a snapshot install starts with none. sendDerived exists in the Java client only, and each input may produce at most one output per topic. Delivery to consumers is still at-least-once.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 'v1.3.1',
     date: '2026-12-30',
     summary: 'Dashboard accuracy fixes: live brokers no longer shown as offline, dead ones no longer shown as healthy, and restarted brokers and new leaders appear correctly.',
@@ -350,6 +408,7 @@ export const RELEASES: Release[] = [
 ];
 
 export const KNOWN_LIMITATIONS = [
+  'Delivery to consumers is at-least-once. De-duplication covers producer retries and, with sendDerived, outputs written into DRMQ, not other side effects of your processing.',
   'Consumer-group lease and redelivery state lives in memory. After a leader change, uncommitted messages are redelivered (at-least-once), so consumers must be idempotent.',
   'After a crash, up to about one second of the most recent entries is replayed from the Raft log. Applying them again is safe.',
   'Single MESSAGE entries are not forced to disk individually, even with --log-segment-fsync=true. The flush checkpoint covers them.',
