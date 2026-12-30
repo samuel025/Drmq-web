@@ -4,7 +4,7 @@ export function Introduction() {
   return (
     <div>
       <div className="inline-block text-xs font-mono tracking-widest text-cyan-500 border border-cyan-500/30 bg-cyan-500/10 rounded px-3 py-1 mb-4">
-        DRMQ v1.2.3
+        DRMQ v1.3.0
       </div>
       <h1 className="text-4xl font-bold text-white mb-6">Introduction</h1>
       

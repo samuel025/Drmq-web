@@ -10,6 +10,42 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: 'v1.3.0',
+    date: '2026-12-30',
+    summary: 'Optional TLS and shared-token authentication for brokers and all four clients, and a producer fix. Both security options are off by default.',
+    upgrade: 'Turning on a token or TLS needs every broker restarted with the same settings together: a broker that requires a token refuses peers that do not send one. The regenerated Python protocol code needs protobuf 6.32.1 or newer.',
+    sections: [
+      {
+        heading: 'Added',
+        tone: 'text-cyan-400',
+        entries: [
+          {
+            title: 'TLS and a shared token for clients and brokers',
+            body: 'New broker flags --tls-cert, --tls-key, --tls-trust-cert and --auth-token (or the DRMQ_AUTH_TOKEN environment variable). TLS encrypts the broker port, which carries client traffic and the traffic between brokers. With a token set, a connection must send it first; anything else gets an error and the connection is closed, including Raft messages from a stranger. The Java, Go, Python and TypeScript clients take TLS settings and the token, and a refused token fails at once instead of going through the retry loop. See the Security page.',
+          },
+          {
+            title: 'The dashboard can send an admin token',
+            body: 'The Topics and Consumers pages sent no credentials to the admin API, so a broker answered 401. They now send a token saved in the browser and show a field to enter it.',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        tone: 'text-emerald-400',
+        entries: [
+          {
+            title: 'The admin API still accepted a well-known token after --auth-token was set',
+            body: 'The admin HTTP API, which can read message contents, accepted the built-in bearer token admin-secret-token unless a system property overrode it. With --auth-token set, that token is now the only one accepted. Without it the old behaviour is unchanged, so set --auth-token on any broker others can reach.',
+          },
+          {
+            title: 'A producer could store a batch twice after a redirect to the leader',
+            body: 'A batch was marked in flight before the producer had a connection. After a redirect the reconnect takes a moment, and in that gap the producer requeued the batch while the original write still went out, so the whole batch was stored twice. It now connects first. This was more likely with TLS, where the reconnect is slower.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 'v1.2.3',
     date: '2026-12-29',
     summary: 'Consumer-group commit fix. If you use consumer groups with manual commits across a leader change, upgrade.',
