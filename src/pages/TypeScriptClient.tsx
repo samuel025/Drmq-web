@@ -291,6 +291,18 @@ main().catch(console.error);`} />
       <div className="bg-rose-500/10 rounded-lg p-4 mt-4">
         <p className="text-sm text-rose-200/80"><strong>Warning:</strong> <code>nack()</code> throws an <code>Error</code> when called without a <code>groupId</code>. Dead-letter routing is only available in group mode.</p>
       </div>
+
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">TLS and authentication</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">Both off by default. The security options (<code>tls</code>, <code>authToken</code>) are the second constructor argument of <code>DRMQProducer</code> and the fourth of <code>DRMQConsumer</code>.</p>
+      <CodeBlock language="typescript" code={`import * as fs from 'fs';
+import { DRMQProducer, DRMQConsumer } from 'drmq-ts-client';
+
+const security = { tls: { ca: fs.readFileSync('cert.pem') }, authToken: 'a-long-random-string' };
+const producer = new DRMQProducer('broker1:9092,broker2:9092', security);
+const consumer = new DRMQConsumer('broker1:9092,broker2:9092', 'orders-group', 'consumer-1', security);
+// A refused token rejects with DRMQAuthenticationError and is not retried.`} />
+      <p className="text-slate-300 mt-4 mb-4 leading-relaxed">See <a href="#/docs/security" className="text-cyan-400 hover:underline">Security</a> for the broker side.</p>
     </div>
   );
 }
+

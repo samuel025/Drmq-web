@@ -238,6 +238,18 @@ while (true) {
       <div className="bg-rose-500/10 rounded-lg p-4 mt-4">
         <p className="text-sm text-rose-200/80"><strong>Warning:</strong> <code>nack()</code> throws <code>IllegalStateException</code> in single-consumer mode. Dead-letter routing requires group mode.</p>
       </div>
+
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">TLS and authentication</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">Both off by default. When the broker has TLS or a token set, give the client a <code>ConnectionSecurity</code>. A wrong token fails at once with <code>AuthenticationFailedException</code> and is not retried.</p>
+      <CodeBlock language="java" code={`ConnectionSecurity security =
+    ConnectionSecurity.tlsTrusting(Path.of("cert.pem"), "a-long-random-string");
+// also: ConnectionSecurity.of(sslContext, token), tlsWithDefaultTrust(token), NONE
+
+DRMQProducer producer = new DRMQProducer("broker1:9092,broker2:9092");
+producer.setSecurity(security);   // call before connect()
+producer.connect();`} />
+      <p className="text-slate-300 mt-4 mb-4 leading-relaxed">See <a href="#/docs/security" className="text-cyan-400 hover:underline">Security</a> for the broker side.</p>
     </div>
   );
 }
+

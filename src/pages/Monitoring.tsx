@@ -70,6 +70,11 @@ export function Monitoring() {
 npm install
 npm run dev`}
       />
+
+      <p className="text-slate-300 mt-4 mb-4 leading-relaxed">
+        If the brokers run with <code>--auth-token</code>, the Topics and Consumers pages ask for it: they show a field to enter the token, which is saved in your browser. The live metrics view does not need it. See <a href="#/docs/security" className="text-cyan-400 hover:underline">Security</a>.
+      </p>
     </div>
   );
 }
+

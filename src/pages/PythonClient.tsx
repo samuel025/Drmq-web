@@ -21,12 +21,12 @@ export function PythonClient() {
         </div>
         <div className="bg-slate-800/40 border border-slate-700/50 rounded-lg p-5">
           <div className="text-sm font-bold text-cyan-400 mb-2">protobuf</div>
-          <p className="text-sm text-slate-400">Install the Google Protobuf runtime with <code>pip install protobuf</code>. The generated <code>messages_pb2</code> module is included in the client directory.</p>
+          <p className="text-sm text-slate-400">Install the Google Protobuf runtime with <code>pip install 'protobuf&gt;=6.32.1'</code>. The generated <code>messages_pb2</code> module is included in the client directory.</p>
         </div>
       </div>
 
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Setup</h2>
-      <CodeBlock language="bash" code={`pip install protobuf
+      <CodeBlock language="bash" code={`pip install 'protobuf>=6.32.1'
 cd drmq-python-client`} />
       <CodeBlock language="python" code={`from drmq_client import DRMQProducer, DRMQConsumer`} />
 
@@ -253,6 +253,19 @@ finally:
       <div className="bg-rose-500/10 rounded-lg p-4 mt-4">
         <p className="text-sm text-rose-200/80"><strong>Warning:</strong> <code>nack()</code> raises <code>RuntimeError</code> when called in single-consumer mode. Dead-letter routing is only available when a <code>group_id</code> is set.</p>
       </div>
+
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">TLS and authentication</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">Both off by default. Pass <code>ssl_context</code> and <code>auth_token</code> to either class. The regenerated protocol module needs <code>protobuf&gt;=6.32.1</code>.</p>
+      <CodeBlock language="python" code={`import ssl
+from drmq_client import DRMQProducer, DRMQConsumer
+
+context = ssl.create_default_context(cafile="cert.pem")
+producer = DRMQProducer("broker1:9092,broker2:9092", ssl_context=context, auth_token="a-long-random-string")
+consumer = DRMQConsumer("broker1:9092,broker2:9092", group_id="orders-group",
+                        ssl_context=context, auth_token="a-long-random-string")
+# A refused token raises DRMQAuthenticationError and is not retried.`} />
+      <p className="text-slate-300 mt-4 mb-4 leading-relaxed">See <a href="#/docs/security" className="text-cyan-400 hover:underline">Security</a> for the broker side.</p>
     </div>
   );
 }
+

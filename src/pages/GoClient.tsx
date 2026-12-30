@@ -443,6 +443,22 @@ make vet
 
 # Build package
 make build`} />
+
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">TLS and authentication</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">Both off by default. <code>ProducerConfig</code> and <code>ConsumerConfig</code> take a <code>TLSConfig</code> and an <code>AuthToken</code>.</p>
+      <CodeBlock language="go" code={`pool := x509.NewCertPool()
+pem, _ := os.ReadFile("cert.pem")
+pool.AppendCertsFromPEM(pem)
+
+producer, err := drmq.NewProducer(drmq.ProducerConfig{
+    BootstrapServers: "broker1:9092,broker2:9092",
+    TLSConfig:        &tls.Config{RootCAs: pool},
+    AuthToken:        "a-long-random-string",
+})
+// ConsumerConfig has the same two fields. A refused token returns an error for which
+// errors.Is(err, drmq.ErrAuthenticationFailed) is true, and the client does not retry it.`} />
+      <p className="text-slate-300 mt-4 mb-4 leading-relaxed">See <a href="#/docs/security" className="text-cyan-400 hover:underline">Security</a> for the broker side.</p>
     </div>
   );
 }
+

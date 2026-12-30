@@ -152,6 +152,13 @@ consumer.subscribe("orders");`} />
           </tbody>
         </table>
       </div>
+
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Securing a cluster</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        TLS and a shared token also cover the traffic between brokers, so every broker must be started with the same token and a certificate valid for the host names in <code>--peers</code>.
+        Turn them on for all brokers together: a broker that requires a token refuses peers that do not send one. See <a href="#/docs/security" className="text-cyan-400 hover:underline">Security</a>.
+      </p>
     </div>
   );
 }
+

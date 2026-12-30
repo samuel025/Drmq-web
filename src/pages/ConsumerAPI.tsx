@@ -84,6 +84,18 @@ export function ConsumerAPI() {
         language="java"
         code={`// Instantiate without a group string (automatically disables groupMode!)\nDRMQConsumer consumer = new DRMQConsumer("10.0.1.10:9092");\nconsumer.connect();\n\n// Subscribe and explicitly provide the offset you want to start from\nconsumer.subscribe("orders", 0L);\n\nwhile (true) {\n    List<ConsumedMessage> messages = consumer.poll();\n    for (ConsumedMessage msg : messages) {\n        System.out.printf("Replaying Offset: %d%n", msg.offset());\n    }\n}`}
       />
+
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">TLS and authentication</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">Both off by default. When the broker has TLS or a token set, give the client a <code>ConnectionSecurity</code>. A wrong token fails at once with <code>AuthenticationFailedException</code> and is not retried.</p>
+      <CodeBlock language="java" code={`ConnectionSecurity security =
+    ConnectionSecurity.tlsTrusting(Path.of("cert.pem"), "a-long-random-string");
+// also: ConnectionSecurity.of(sslContext, token), tlsWithDefaultTrust(token), NONE
+
+DRMQConsumer consumer = new DRMQConsumer("broker1:9092,broker2:9092", "orders-group");
+consumer.setSecurity(security);   // call before connect()
+consumer.connect();`} />
+      <p className="text-slate-300 mt-4 mb-4 leading-relaxed">See <a href="#/docs/security" className="text-cyan-400 hover:underline">Security</a> for the broker side.</p>
     </div>
   );
 }
+
