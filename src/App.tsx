@@ -6,6 +6,7 @@ import { Quickstart } from './pages/Quickstart';
 import { Installation } from './pages/Installation';
 import { Architecture } from './pages/Architecture';
 import { Deployment } from './pages/Deployment';
+import { Docker } from './pages/Docker';
 import { Configuration } from './pages/Configuration';
 import { ProducerAPI } from './pages/ProducerAPI';
 import { ConsumerAPI } from './pages/ConsumerAPI';
@@ -37,6 +38,7 @@ function App() {
           <Route path="installation" element={<Installation />} />
           <Route path="architecture" element={<Architecture />} />
           <Route path="deployment" element={<Deployment />} />
+          <Route path="docker" element={<Docker />} />
           <Route path="configuration" element={<Configuration />} />
           <Route path="producer" element={<ProducerAPI />} />
           <Route path="consumer" element={<ConsumerAPI />} />

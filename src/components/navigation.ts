@@ -1,5 +1,5 @@
 import { RELEASES, releasePath } from '../data/releases';
-import { Book, Cpu, Layers, HardDrive, Network, Settings, Terminal, ShieldAlert } from 'lucide-react';
+import { Book, Container, Cpu, Layers, HardDrive, Network, Settings, Terminal, ShieldAlert } from 'lucide-react';
 
 export const NAVIGATION = [
   {
@@ -10,6 +10,7 @@ export const NAVIGATION = [
       { name: 'Installation', href: '/docs/installation', icon: Settings },
       { name: 'Architecture', href: '/docs/architecture', icon: Layers },
       { name: 'Deployment', href: '/docs/deployment', icon: Network },
+      { name: 'Docker', href: '/docs/docker', icon: Container },
       { name: 'Configuration', href: '/docs/configuration', icon: Settings },
     ],
   },

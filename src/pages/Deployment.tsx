@@ -10,6 +10,8 @@ export function Deployment() {
         spinning up a local 3-node Raft cluster, and connecting the telemetry dashboard.
       </p>
 
+      <p className="text-slate-300 mb-8 leading-relaxed">To run in containers instead, see <a href="#/docs/docker" className="text-cyan-400 hover:underline">Docker</a>.</p>
+
       <h2 className="text-2xl font-semibold text-slate-100 mb-4 mt-10">Prerequisites</h2>
       <div className="bg-slate-800/40 border border-slate-700/50 rounded-lg divide-y divide-slate-700/50 mb-8 overflow-hidden">
         {[
