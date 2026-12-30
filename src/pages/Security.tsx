@@ -51,6 +51,20 @@ java -jar drmq-broker.jar --node-id b1 --port 9092 --data-dir /var/lib/drmq \\
         In a properties file the keys are <code>tls.cert</code>, <code>tls.key</code>, <code>tls.trust.cert</code> and <code>auth.token</code>.
       </p>
 
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Docker</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        The image maps <code>TLS_CERT</code>, <code>TLS_KEY</code> and <code>TLS_TRUST_CERT</code> to the flags above, and the broker reads <code>DRMQ_AUTH_TOKEN</code> directly.
+        Mount the certificate files and set the same values on every container:
+      </p>
+      <CodeBlock language="yaml" code={`    environment:
+      DRMQ_AUTH_TOKEN: "\${DRMQ_AUTH_TOKEN}"
+      TLS_CERT: /certs/cert.pem
+      TLS_KEY: /certs/key-pkcs8.pem
+      TLS_TRUST_CERT: /certs/cert.pem
+    volumes:
+      - ./certs:/certs:ro`} />
+      <p className="text-slate-300 mt-4 mb-4 leading-relaxed">These variables are in images built from the release after v1.3.0.</p>
+
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">3. Connect clients</h2>
       <h3 className="text-lg font-semibold text-slate-200 mt-6 mb-3">Java</h3>
       <CodeBlock language="java" code={`// import com.drmq.protocol.security.ConnectionSecurity;

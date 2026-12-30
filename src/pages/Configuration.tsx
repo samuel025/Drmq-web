@@ -211,6 +211,24 @@ metrics.path=/metrics`} />
         &bull; Custom DLQ prefix <code>dead.</code>
       </p>
 
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        The security settings can live in the same file:
+      </p>
+      <div className="mb-4">
+        <CodeBlock language="properties" code={`tls.cert=/etc/drmq/cert.pem
+tls.key=/etc/drmq/key-pkcs8.pem
+tls.trust.cert=/etc/drmq/cert.pem
+# auth.token=...   prefer the DRMQ_AUTH_TOKEN environment variable (see below)`} />
+      </div>
+      <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4 mb-6">
+        <p className="text-sm text-amber-200/80 leading-relaxed">
+          A token in a properties file is readable by anyone who can read the file. Restrict it (<code>chmod 600</code>) or set the <code>DRMQ_AUTH_TOKEN</code> environment variable instead, which also keeps the token out of the process list.
+        </p>
+      </div>
+      <p className="text-slate-300 mb-6 leading-relaxed">
+        To secure the node, add <code>--tls-cert</code>, <code>--tls-key</code> and <code>--tls-trust-cert</code>, and export <code>DRMQ_AUTH_TOKEN</code> before starting it. Use the same values on every node. See <a href="#/docs/security" className="text-cyan-400 hover:underline">Security</a>.
+      </p>
+
       <div className="bg-cyan-500/10 rounded-lg p-4 mb-10">
         <p className="text-sm text-cyan-200/80">
           <strong>Tip:</strong> Wrap each node's startup command in a <code>systemd</code> unit file or container entrypoint so that the broker restarts automatically after a crash. Because DRMQ persists all state to <code>--data-dir</code>, a restarted node recovers its log and consumer offsets from disk and rejoins the cluster without data loss.
