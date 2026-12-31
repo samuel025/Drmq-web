@@ -14,6 +14,20 @@ export function DLQ() {
         Every time a consumer calls <code>nack()</code> on a message, the broker increments that message's delivery failure counter. Once the counter reaches the configured maximum (default <strong>5</strong>), the broker routes the message to a dedicated DLQ topic instead of requeueing it. The consumer group's offset advances past that message, unblocking all subsequent messages.
       </p>
 
+      <h3 className="text-xl font-semibold text-slate-200 mt-6 mb-3">What happens when the leader changes</h3>
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        In a cluster, the broker that is the leader keeps track of how many times each message has been delivered. If it fails or loses leadership while a message is being dead-lettered, the next leader carries on without losing track:
+      </p>
+      <ul className="list-disc list-inside text-slate-300 space-y-2 mb-4 ml-2">
+        <li><strong>The delivery count carries over.</strong> Every count change is replicated to all brokers, so a message with three failed deliveries still has three when a new leader takes over. It is not given a fresh set of attempts.</li>
+        <li><strong>The message is written to the DLQ once.</strong> The write to the DLQ topic is numbered with the group, the topic and the message's offset. If the new leader repeats the write, the broker recognises it and stores nothing.</li>
+        <li><strong>The message does not come back.</strong> That same numbered write marks the offset as dead-lettered. If the group's offset had not yet moved past it, the broker skips the message and moves the group past it on the next delivery.</li>
+      </ul>
+      <p className="text-slate-300 mb-4 leading-relaxed">This applies to a single broker too: a message that was written to the DLQ is never delivered again, even if the broker restarted before the group's offset was saved.</p>
+      <div className="bg-blue-500/10 rounded-lg p-4 mb-6">
+        <p className="text-sm text-blue-200/80">Delivery counts are kept in memory on each broker and are not part of a snapshot. If a broker is rebuilt from a snapshot, or the whole cluster restarts, the counts for messages still in flight begin again at zero. Those messages simply get extra attempts before they are dead-lettered.</p>
+      </div>
+
       <h3 className="text-xl font-semibold text-slate-200 mt-6 mb-3">DLQ topic naming</h3>
       <p className="text-slate-300 mb-4">DLQ topics follow the pattern <code>dlq.&lt;group&gt;.&lt;topic&gt;</code>. For example, if your consumer group is <code>order-processors</code> and the source topic is <code>orders</code>, failed messages land in:</p>
       <CodeBlock language="text" code={`dlq.order-processors.orders`} />

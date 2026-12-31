@@ -10,6 +10,68 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    version: 'Unreleased',
+    date: 'Next release',
+    summary: 'A single broker now de-duplicates producer retries, clients can be kept from acting as brokers, a dead-lettered message is written once even across a leader change, and Raft saves its votes and log entries safely.',
+    upgrade: 'Set DRMQ_PEER_TOKEN on every broker together if you use it. A broker that has a peer token refuses Raft messages from a peer that does not present it.',
+    sections: [
+      {
+        heading: 'Added',
+        tone: 'text-cyan-400',
+        entries: [
+          {
+            title: 'De-duplication on a single broker',
+            body: 'A broker started without --peers now records each message\'s producer id and sequence number and rebuilds that record from its log at startup. A resend after a lost acknowledgement is stored once, as in a cluster. Messages written by an older version carry no producer id and cannot be matched.',
+          },
+          {
+            title: 'A peer token',
+            body: '--peer-token, or DRMQ_PEER_TOKEN, is a second secret that only brokers know. When it is set, Raft messages (votes, log replication and snapshots) are accepted only on connections that present it, and brokers use it when they connect to each other. See Security.',
+          },
+          {
+            title: 'sendDerived in the Go, Python and TypeScript clients',
+            body: 'SendDerived, send_derived and sendDerived number an output by the input it came from, with the same number the Java client produces.',
+          },
+          {
+            title: 'Replicated delivery counts',
+            body: 'Each change to a message\'s delivery count is written through the Raft log, so a new leader starts from the counts the old one had.',
+          },
+        ],
+      },
+      {
+        heading: 'Fixed',
+        tone: 'text-emerald-400',
+        entries: [
+          {
+            title: 'A vote could be granted without being saved',
+            body: 'If writing the vote to disk failed, the broker still answered yes, so after a restart it could vote again in the same term. The vote is now refused when it cannot be saved, and a broker does not start an election when it cannot record its own vote.',
+          },
+          {
+            title: 'Clients could act as brokers',
+            body: 'Anyone who held the client token could send votes, heartbeats or log entries. Raft messages now require the peer token when one is set, and a broker always ignores Raft messages from a sender that is not in its --peers list.',
+          },
+          {
+            title: 'A message could be dead-lettered twice or delivered again',
+            body: 'The write to the dead-letter topic and the move of the group\'s offset were separate steps, and delivery counts lived only in the leader\'s memory. The dead-letter write is now numbered so a repeat is stored once, a dead-lettered message is skipped on delivery, and counts survive a leader change.',
+          },
+          {
+            title: 'A slow disk on a follower could stall its votes and heartbeats',
+            body: 'The follower synced its log while holding the broker\'s main lock. The sync now happens after the lock is released, and the reply to the leader is still sent only after it finishes.',
+          },
+        ],
+      },
+      {
+        heading: 'Known limits of this release',
+        tone: 'text-amber-400',
+        entries: [
+          {
+            title: 'What this release does not cover',
+            body: 'Delivery counts are not saved in a snapshot, so a broker rebuilt from one, or a cluster that restarted entirely, counts those messages from zero again. Without --peer-token, a client that holds the client token can still send Raft messages, and the broker logs a warning at startup in cluster mode. The peer token is one secret shared by all brokers, not mutual TLS. On a single broker, an atomic send across several topics is not crash-safe.',
+          },
+        ],
+      },
+    ],
+  },
+  {
     version: 'v1.4.0',
     date: '2026-12-30',
     summary: 'Producers no longer store a message twice when they resend it, atomic sends get the same protection, and Java pipelines can write one output per input however often the input is redelivered. Also fixes a broker exit during shutdown and two dashboard feed problems.',

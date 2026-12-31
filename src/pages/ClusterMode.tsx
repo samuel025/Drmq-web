@@ -108,6 +108,11 @@ consumer.subscribe("orders");`} />
         <p className="text-sm text-blue-200/80">If you start a broker with <strong>no <code>--peers</code> argument</strong>, it runs in <strong>single-node mode</strong> with all Raft consensus logic disabled. There is no election overhead, no replication latency, and no quorum requirement. Single-node mode is ideal for local development, CI pipelines, and integration testing.</p>
       </div>
 
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        Single-node mode still protects producers from duplicates. The broker records each message's producer id and sequence number in its log and rebuilds that record at startup, so a producer that resends after a lost acknowledgement does not create a second copy.
+        See <a href="#/docs/delivery-guarantees" className="text-cyan-400 hover:underline">Delivery guarantees</a>.
+      </p>
+
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Configuring a Cluster</h2>
       <CodeBlock language="bash" code={`# Node 1
 ./mvnw -pl drmq-broker exec:java \\
@@ -158,6 +163,20 @@ consumer.subscribe("orders");`} />
         TLS and a shared token also cover the traffic between brokers, so every broker must be started with the same token and a certificate valid for the host names in <code>--peers</code>.
         Turn them on for all brokers together: a broker that requires a token refuses peers that do not send one. See <a href="#/docs/security" className="text-cyan-400 hover:underline">Security</a>.
       </p>
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        Brokers and clients share one port, so by default any client that holds the token could send the messages brokers use to elect a leader and replicate data.
+        Set a separate <code>DRMQ_PEER_TOKEN</code> on every broker to stop that: Raft messages are then accepted only on connections that present the peer token.
+        Whether or not you set it, a broker ignores Raft messages from any sender that is not in its <code>--peers</code> list.
+      </p>
+
+      <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Votes and the log are saved before they count</h2>
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        Raft needs two promises to hold across crashes. A node must never vote twice in the same term, and a follower must never confirm an entry it has not saved. DRMQ enforces both:
+      </p>
+      <ul className="list-disc list-inside text-slate-300 space-y-2 mb-4 ml-2">
+        <li><strong>A vote is written to disk before it is granted.</strong> If the write fails, the broker refuses the vote, and it does not give that term's vote to anyone else. The candidate can ask again once the disk recovers. A broker also does not start an election when it cannot record its own vote.</li>
+        <li><strong>A follower confirms entries only after they are on disk.</strong> The disk sync happens after the broker's internal lock is released, so a slow disk on one follower does not stop that broker from answering votes and heartbeats while it waits. The reply to the leader is still sent only after the sync finishes, and a failed sync turns it into a rejection.</li>
+      </ul>
     </div>
   );
 }

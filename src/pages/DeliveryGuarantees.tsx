@@ -17,14 +17,16 @@ export function DeliveryGuarantees() {
       </p>
       <ul className="list-disc list-inside text-slate-300 space-y-2 mb-8 ml-2">
         <li>A producer process that restarts gets a new producer id, so a message it was still retrying when it died can be stored again.</li>
-        <li>The cluster remembers the most recent sequence numbers of each producer and topic (up to 8,192), not all of them. A broker that rejoins through a snapshot install starts with none.</li>
+        <li>The broker remembers the most recent sequence numbers of each producer and topic (up to 8,192), not all of them. A broker that rejoins a cluster through a snapshot install starts with none.</li>
+        <li>A single broker (started without <code>--peers</code>) rebuilds its record of sequence numbers from its log at startup, so a restart does not make a resend look new. Messages written by an older version carry no producer id and cannot be matched.</li>
+        <li>On a single broker, an atomic send across several topics is not crash-safe: a crash in the middle can leave it stored in some topics and not others, and the retry then fills in the rest. In a cluster the whole request is one replicated entry.</li>
         <li>Upgrade every broker before relying on it. A broker on an older version does not record the numbers.</li>
         <li>Delivery to consumers is still at-least-once.</li>
       </ul>
 
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Read, Process, Write</h2>
       <p className="text-slate-300 mb-4 leading-relaxed">
-        A pipeline that reads one topic and writes results to another can produce two outputs for one input: it writes the output, crashes before committing, and the input is delivered again. In the Java client, <code>sendDerived</code> numbers the output by the input it came from, so the second output is recognised and stored once.
+        A pipeline that reads one topic and writes results to another can produce two outputs for one input: it writes the output, crashes before committing, and the input is delivered again. <code>sendDerived</code> numbers the output by the input it came from, so the second output is recognised and stored once. It is available in the Java, Go, Python and TypeScript clients, and the number it produces is the same in all four.
       </p>
       <CodeBlock
         language="java"
@@ -70,6 +72,21 @@ export function DeliveryGuarantees() {
         language="java"
         code={`try {\n    processOrder(msg);\n    consumer.commit("orders", msg.offset() + 1);\n} catch (UnprocessableMessageException e) {\n    boolean routedToDlq = consumer.nack("orders", msg.offset());\n    if (routedToDlq) {\n        alertOncall("Poison pill sent to DLQ");\n    }\n}`}
       />
+
+      <h3 className="text-xl font-semibold text-slate-200 mt-6 mb-3">Leader changes do not lose delivery counts or duplicate dead letters</h3>
+      <p className="text-slate-300 mb-4 leading-relaxed">
+        Moving a message to the DLQ takes two steps: write it to the DLQ topic, then move the group past it. The broker can fail between the two,
+        and the delivery count used to live only in the leader's memory. Both are now handled:
+      </p>
+      <ul className="list-disc list-inside text-slate-300 space-y-2 mb-4 ml-2">
+        <li><strong>Each dead-letter write is numbered</strong>, using an id built from the group and the topic, and the source offset as the sequence. If the new leader repeats the write after a failover, it is recognised as a repeat, so the DLQ holds the message once.</li>
+        <li><strong>A dead-lettered message is never delivered again.</strong> The record of that numbered write tells the broker the message was already dead-lettered, so it skips that offset and moves the group past it, even when the second step was lost.</li>
+        <li><strong>Delivery counts are replicated.</strong> Each count change is written through the Raft log, every broker keeps the counts in memory, and a new leader starts from them. A message that was delivered three times before the leader failed still has three deliveries behind it afterwards.</li>
+      </ul>
+      <p className="text-slate-300 mb-8 leading-relaxed">
+        Counts are held in memory on each broker. They are not saved in a snapshot, so a broker that is rebuilt from a snapshot, or restarted after the whole cluster was down, counts those messages from zero again.
+        The cost is a few extra delivery attempts, never a lost or duplicated message.
+      </p>
 
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-4">Ordering Guarantee</h2>
       <p className="text-slate-300 mb-8 leading-relaxed">

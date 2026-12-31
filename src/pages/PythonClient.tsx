@@ -52,6 +52,7 @@ producer = DRMQProducer("localhost:9092", idempotent=True, delivery_timeout_ms=3
         {[
           ['connect()', 'None', 'Opens a TCP socket to one of the bootstrap brokers. Raises DRMQConnectionError if no broker is reachable.'],
           ['send(topic, payload, key=None)', 'concurrent.futures.Future', 'Asynchronously queues payload (bytes) to topic. Returns a Future resolving to a ProduceResponse.'],
+          ['send_derived(topic, payload, key, source_id, source_offset)', 'concurrent.futures.Future', 'Sends a message produced while processing another message, numbered by source_id and source_offset (the input\'s offset). If the input is delivered and processed again, the second output is stored once. The number is the same as in the Java client.'],
           ['send_atomic(batch: dict)', 'concurrent.futures.Future', 'Sends an atomic batch to multiple topics. Expects a dictionary mapping topic -> payload bytes. Returns a Future resolving to a dictionary mapping topic -> offset.'],
           ['close()', 'None', 'Closes the underlying TCP socket.'],
         ].map(([m, r, d]) => (

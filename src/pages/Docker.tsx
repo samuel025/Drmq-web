@@ -122,6 +122,7 @@ export function Docker() {
           ['TLS_KEY', 'none', 'Path to the PKCS#8 private key'],
           ['TLS_TRUST_CERT', 'JVM trust store', 'Certificates trusted when connecting to peers'],
           ['DRMQ_AUTH_TOKEN', 'none', 'Shared secret for every client and peer. The broker reads it directly, so it never shows in the process list'],
+          ['DRMQ_PEER_TOKEN', 'none', 'A second secret only the brokers know. When set, Raft messages are accepted only from connections that present it, so a client cannot act as a broker. Use the same value on every broker'],
           ['JAVA_OPTS', '-Xms256m -Xmx2g -XX:+UseG1GC', 'JVM flags'],
         ]} />
 
@@ -151,6 +152,7 @@ export function Docker() {
       </p>
       <CodeBlock language="yaml" code={`    environment:
       DRMQ_AUTH_TOKEN: "\${DRMQ_AUTH_TOKEN}"
+      DRMQ_PEER_TOKEN: "\${DRMQ_PEER_TOKEN}"
       TLS_CERT: /certs/cert.pem
       TLS_KEY: /certs/key-pkcs8.pem
       TLS_TRUST_CERT: /certs/cert.pem

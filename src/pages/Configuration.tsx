@@ -115,6 +115,9 @@ raft.compact.threshold=5000`} />
       <ParamField name="--auth-token" type="string" defaultValue="$DRMQ_AUTH_TOKEN">
         <p>A shared secret every client and peer must send first. Also the bearer token for the admin HTTP API. Prefer the <code>DRMQ_AUTH_TOKEN</code> environment variable, because a flag value shows in the process list. In a properties file: <code>tls.cert</code>, <code>tls.key</code>, <code>tls.trust.cert</code>, <code>auth.token</code>.</p>
       </ParamField>
+      <ParamField name="--peer-token" type="string" defaultValue="$DRMQ_PEER_TOKEN">
+        <p>A second secret that only the cluster's brokers know. When it is set, a broker accepts Raft messages (votes, log replication and snapshots) only on connections that presented it, and brokers present it when they connect to each other. A client that holds only the client token can no longer act as a broker. Set the same value on every broker. Prefer the <code>DRMQ_PEER_TOKEN</code> environment variable, because a flag value shows in the process list. In a properties file: <code>peer.token</code>.</p>
+      </ParamField>
 
       <h2 className="text-2xl font-semibold text-slate-100 mt-10 mb-6">Cluster and Raft</h2>
       <ParamField name="--peers" type="string" defaultValue="(none)">
@@ -218,7 +221,8 @@ metrics.path=/metrics`} />
         <CodeBlock language="properties" code={`tls.cert=/etc/drmq/cert.pem
 tls.key=/etc/drmq/key-pkcs8.pem
 tls.trust.cert=/etc/drmq/cert.pem
-# auth.token=...   prefer the DRMQ_AUTH_TOKEN environment variable (see below)`} />
+# auth.token=...   prefer the DRMQ_AUTH_TOKEN environment variable (see below)
+# peer.token=...   prefer the DRMQ_PEER_TOKEN environment variable (see below)`} />
       </div>
       <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4 mb-6">
         <p className="text-sm text-amber-200/80 leading-relaxed">
@@ -273,7 +277,8 @@ tls.trust.cert=/etc/drmq/cert.pem
                 ['--tls-cert', 'path', '(none)', 'PEM certificate chain; enables TLS'],
                 ['--tls-key', 'path', '(none)', 'PKCS#8 PEM private key'],
                 ['--tls-trust-cert', 'path', '(JVM trust)', 'Certificates trusted when connecting to peers'],
-                ['--auth-token', 'string', '$DRMQ_AUTH_TOKEN', 'Shared secret required from every client and peer']
+                ['--auth-token', 'string', '$DRMQ_AUTH_TOKEN', 'Shared secret required from every client and peer'],
+                ['--peer-token', 'string', '$DRMQ_PEER_TOKEN', 'Secret only brokers know; Raft messages need it']
               ].map(([arg, type, def, desc]) => (
                 <tr key={arg} className="hover:bg-slate-700/20 transition-colors">
                   <td className="px-6 py-4 font-mono text-cyan-400 font-semibold align-top">{arg}</td>

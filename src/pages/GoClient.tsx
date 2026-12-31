@@ -84,6 +84,7 @@ if err := producer.Connect(); err != nil {
           ['Send(topic string, payload []byte) *SendFuture', '*SendFuture', 'Asynchronously buffers a raw byte payload. Returns a future to await the broker acknowledgement.'],
           ['SendString(topic string, payload string) *SendFuture', '*SendFuture', 'Convenience helper to send a UTF-8 string payload asynchronously.'],
           ['SendWithKey(topic string, payload []byte, key string) *SendFuture', '*SendFuture', 'Asynchronously sends a payload with a partition routing key.'],
+          ['SendDerived(topic string, payload []byte, key string, sourceID string, sourceOffset int64) *SendFuture', '*SendFuture', 'Sends a message produced while processing another message, numbered by sourceID and sourceOffset (the input\'s offset). If the input is delivered and processed again, the second output is stored once. The number is the same as in the Java client.'],
           ['SendAtomic(topicPayloads map[string][]byte) *AtomicSendFuture', '*AtomicSendFuture', 'Sends a cross-topic atomic batch. Guaranteed to commit or fail across all target topics as a single Raft unit.'],
           ['Flush() error', 'error', 'Immediately drains the internal accumulator and flushes all buffered messages to the broker.'],
           ['Close() error', 'error', 'Flushes any pending batches and terminates the underlying TCP connection cleanly.'],

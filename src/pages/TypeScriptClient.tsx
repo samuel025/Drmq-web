@@ -57,6 +57,7 @@ producer.deliveryTimeoutMs = 30000;`} />
         {[
           ['await connect()', 'Promise<void>', 'Opens the TCP connection. Throws DRMQConnectionError if no broker is reachable.'],
           ['await send(topic, payload, key?)', 'Promise<ProduceResponse>', 'Send payload (Uint8Array) to topic. Optionally attach a routing key. Check .success before using .offset.'],
+          ['await sendDerived(topic, payload, key, sourceId, sourceOffset)', 'Promise<SendResult>', 'Sends a message produced while processing another message, numbered by sourceId and sourceOffset (the input\'s offset). If the input is delivered and processed again, the second output is stored once. The number is the same as in the Java client.'],
           ['await sendAtomic(payloads)', 'Promise<Record<string, number>>', 'Sends an atomic batch to multiple distinct topics. Expects a Record mapping topic -> Uint8Array payload. Guaranteed to commit or fail as a single unit at the Raft level.'],
           ['close()', 'void', 'Destroys the underlying TCP socket and clears any pending callbacks.'],
         ].map(([m, r, d]) => (
