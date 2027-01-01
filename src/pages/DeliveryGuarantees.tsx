@@ -17,7 +17,7 @@ export function DeliveryGuarantees() {
       </p>
       <ul className="list-disc list-inside text-slate-300 space-y-2 mb-8 ml-2">
         <li>A producer process that restarts gets a new producer id, so a message it was still retrying when it died can be stored again.</li>
-        <li>The broker remembers the most recent sequence numbers of each producer and topic (up to 8,192), not all of them. A broker that rejoins a cluster through a snapshot install starts with none.</li>
+        <li>The broker remembers the most recent sequence numbers of each producer and topic (up to 8,192), not all of them. A broker that catches up through a snapshot receives the most recent 2,048 of each from the leader, so it recognises recent resends but not older ones. A leader on an older version does not send them, and the broker then starts with none.</li>
         <li>A single broker (started without <code>--peers</code>) rebuilds its record of sequence numbers from its log at startup, so a restart does not make a resend look new. Messages written by an older version carry no producer id and cannot be matched.</li>
         <li>On a single broker, an atomic send across several topics is not crash-safe: a crash in the middle can leave it stored in some topics and not others, and the retry then fills in the rest. In a cluster the whole request is one replicated entry.</li>
         <li>Upgrade every broker before relying on it. A broker on an older version does not record the numbers.</li>
@@ -84,7 +84,7 @@ export function DeliveryGuarantees() {
         <li><strong>Delivery counts are replicated.</strong> Each count change is written through the Raft log, every broker keeps the counts in memory, and a new leader starts from them. A message that was delivered three times before the leader failed still has three deliveries behind it afterwards.</li>
       </ul>
       <p className="text-slate-300 mb-8 leading-relaxed">
-        Counts are held in memory on each broker. They are not saved in a snapshot, so a broker that is rebuilt from a snapshot, or restarted after the whole cluster was down, counts those messages from zero again.
+        Counts are held in memory on each broker. A broker that catches up through a snapshot receives them from the leader, so it keeps the counts too. They are not written to disk, so when the whole cluster restarts, the counts for messages still in flight begin again at zero.
         The cost is a few extra delivery attempts, never a lost or duplicated message.
       </p>
 

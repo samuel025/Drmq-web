@@ -25,7 +25,7 @@ export function DLQ() {
       </ul>
       <p className="text-slate-300 mb-4 leading-relaxed">This applies to a single broker too: a message that was written to the DLQ is never delivered again, even if the broker restarted before the group's offset was saved.</p>
       <div className="bg-blue-500/10 rounded-lg p-4 mb-6">
-        <p className="text-sm text-blue-200/80">Delivery counts are kept in memory on each broker and are not part of a snapshot. If a broker is rebuilt from a snapshot, or the whole cluster restarts, the counts for messages still in flight begin again at zero. Those messages simply get extra attempts before they are dead-lettered.</p>
+        <p className="text-sm text-blue-200/80">Delivery counts are kept in memory on each broker. A broker that catches up through a snapshot receives them from the leader. They are not written to disk, so if the whole cluster restarts, the counts for messages still in flight begin again at zero. Those messages simply get extra attempts before they are dead-lettered.</p>
       </div>
 
       <h3 className="text-xl font-semibold text-slate-200 mt-6 mb-3">DLQ topic naming</h3>

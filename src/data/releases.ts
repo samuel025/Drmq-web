@@ -54,6 +54,10 @@ export const RELEASES: Release[] = [
             body: 'The write to the dead-letter topic and the move of the group\'s offset were separate steps, and delivery counts lived only in the leader\'s memory. The dead-letter write is now numbered so a repeat is stored once, a dead-lettered message is skipped on delivery, and counts survive a leader change.',
           },
           {
+            title: 'A broker restored from a snapshot forgot producer stamps and delivery counts',
+            body: 'A snapshot carried the messages and group offsets but not the table of producer sequence numbers or the delivery counts, so a restored broker that became leader could store a producer\'s resend twice, and a message delivered several times started counting again. The leader now sends both with the snapshot (the most recent 2,048 sequence numbers of each producer and topic). A leader on an older version does not send them.',
+          },
+          {
             title: 'A slow disk on a follower could stall its votes and heartbeats',
             body: 'The follower synced its log while holding the broker\'s main lock. The sync now happens after the lock is released, and the reply to the leader is still sent only after it finishes.',
           },
@@ -65,7 +69,7 @@ export const RELEASES: Release[] = [
         entries: [
           {
             title: 'What this release does not cover',
-            body: 'Delivery counts are not saved in a snapshot, so a broker rebuilt from one, or a cluster that restarted entirely, counts those messages from zero again. Without --peer-token, a client that holds the client token can still send Raft messages, and the broker logs a warning at startup in cluster mode. The peer token is one secret shared by all brokers, not mutual TLS. On a single broker, an atomic send across several topics is not crash-safe.',
+            body: 'Delivery counts are not written to disk, so a cluster that restarted entirely counts those messages from zero again. A broker that catches up through a snapshot receives them from the leader. Without --peer-token, a client that holds the client token can still send Raft messages, and the broker logs a warning at startup in cluster mode. The peer token is one secret shared by all brokers, not mutual TLS. On a single broker, an atomic send across several topics is not crash-safe.',
           },
         ],
       },
